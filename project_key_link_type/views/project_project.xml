@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="project_project_view_form_simplified" model="ir.ui.view">
+        <field
+            name="name"
+        >project_key_link_type.project_project_view_form_simplified</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_form_simplified" />
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <group>
+                    <field name="type_id" />
+                </group>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_project_project_filter" model="ir.ui.view">
+        <field name="name">project_key_link_type.view_project_project_filter</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter" />
+        <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute
+                    name="filter_domain"
+                >['|', ('name', 'ilike', self),('key', 'ilike', self)]</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

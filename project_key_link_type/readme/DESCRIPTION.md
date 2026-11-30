@@ -1,0 +1,1 @@
+Create project key from type sequence.

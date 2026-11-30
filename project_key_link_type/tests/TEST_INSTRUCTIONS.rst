@@ -1,0 +1,3 @@
+- Create project type _Service_ and Sequence _Project Code_
+- Create a new project *Service* and select type _Service_
+- Ensure the new project has the key "A0001"
