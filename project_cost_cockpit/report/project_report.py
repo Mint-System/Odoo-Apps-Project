@@ -10,6 +10,18 @@ class ProjectCostReportProject(models.Model):
     _auto = False
 
     project_id = fields.Many2one("project.project", string="Project", readonly=True)
+    last_update_status = fields.Selection(
+        selection=[
+            ("on_track", "On Track"),
+            ("at_risk", "At Risk"),
+            ("off_track", "Off Track"),
+            ("on_hold", "On Hold"),
+            ("to_define", "Set Status"),
+            ("done", "Done"),
+        ],
+        string="Project Status",
+        readonly=True,
+    )
     realised = fields.Float(readonly=True)
     in_progress = fields.Float(readonly=True)
     budget = fields.Float(readonly=True)
@@ -37,6 +49,7 @@ class ProjectCostReportProject(models.Model):
                 SELECT
                     pp.id,
                     pp.id AS project_id,
+                    pp.last_update_status,
                     COALESCE(td.task_realised, 0.0) + COALESCE(md.mo_realised, 0.0) AS realised,
                     COALESCE(td.task_in_progress, 0.0) + COALESCE(md.mo_in_progress, 0.0) AS in_progress,
                     COALESCE(td.task_budget, 0.0) + COALESCE(md.mo_budget, 0.0) AS budget,
@@ -46,7 +59,7 @@ class ProjectCostReportProject(models.Model):
                     SELECT
                         pt.project_id,
                         SUM(CASE WHEN aal.timesheet_invoice_id IS NOT NULL THEN aal.unit_amount ELSE 0 END) AS task_realised,
-                        SUM(COALESCE(aal.unit_amount, 0)) AS task_in_progress,
+                        SUM(CASE WHEN aal.timesheet_invoice_id IS NULL AND aal.timesheet_invoice_type LIKE 'billable%' THEN aal.unit_amount ELSE 0 END) AS task_in_progress,
                         SUM(pt.allocated_hours) AS task_budget
                     FROM project_task pt
                     LEFT JOIN account_analytic_line aal ON aal.task_id = pt.id

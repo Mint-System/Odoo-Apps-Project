@@ -23,7 +23,9 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "project_cost_cockpit/static/src/js/project_report_router.js",
             "project_cost_cockpit/static/src/js/project_report_pivot.js",
+            "project_cost_cockpit/static/src/js/project_report_graph.js",
         ],
     },
     "installable": True,

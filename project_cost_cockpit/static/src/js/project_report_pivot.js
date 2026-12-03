@@ -3,29 +3,29 @@
 import { registry } from "@web/core/registry";
 import { PivotRenderer } from "@web/views/pivot/pivot_renderer";
 import { pivotView } from "@web/views/pivot/pivot_view";
+import { getDrilldownAction } from "./project_report_router";
 
-export class ProjectReportPivotRenderer extends PivotRenderer {
+/**
+ * Pivot renderer that opens the next-level report on a cell click instead of
+ * the default list/form view.
+ */
+class ProjectReportPivotRenderer extends PivotRenderer {
     onOpenView(cell) {
-        if (cell.value === undefined) {
+        if (cell.value === undefined || this.model.metaData.disableLinking) {
             return;
         }
-        let projectId = null;
-        if (cell.groupId && cell.groupId[0] && cell.groupId[0][0]) {
-            projectId = cell.groupId[0][0];
-        }
-        if (!projectId) {
+        const group = {
+            rowValues: cell.groupId[0],
+            colValues: cell.groupId[1],
+            originIndex: cell.originIndexes[0],
+        };
+        const domain = this.model.getGroupDomain(group);
+        const action = getDrilldownAction(this.model.metaData.resModel, domain);
+        if (action) {
+            this.actionService.doAction(action);
             return;
         }
-        this.actionService.doAction({
-            name: "Project Individual Report",
-            res_model: "project.cost.report.type",
-            type: "ir.actions.act_window",
-            views: [[false, "pivot"]],
-            view_mode: "pivot",
-            context: {
-                search_default_project_id: projectId,
-            },
-        });
+        return super.onOpenView(cell);
     }
 }
 
@@ -34,48 +34,4 @@ const projectReportPivotView = Object.assign({}, pivotView, {
 });
 
 registry.category("views").add("project_report_pivot", projectReportPivotView);
-
-export class ProjectIndividualReportPivotRenderer extends PivotRenderer {
-    onOpenView(cell) {
-        if (cell.value === undefined) {
-            return;
-        }
-        const rowValues = (cell.groupId && cell.groupId[0]) || [];
-        const projectId = rowValues[0];
-        const recordType = rowValues[1];
-        if (!projectId || !recordType) {
-            return;
-        }
-        if (recordType === "task") {
-            this.actionService.doAction({
-                name: "Project Task Report",
-                res_model: "project.cost.report.task",
-                type: "ir.actions.act_window",
-                views: [[false, "pivot"]],
-                view_mode: "pivot",
-                context: {
-                    search_default_project_id: projectId,
-                },
-            });
-        } else if (recordType === "mo") {
-            this.actionService.doAction({
-                name: "Project MO Report",
-                res_model: "project.cost.report.production",
-                type: "ir.actions.act_window",
-                views: [[false, "pivot"]],
-                view_mode: "pivot",
-                context: {
-                    search_default_project_id: projectId,
-                },
-            });
-        }
-    }
-}
-
-const projectIndividualReportPivotView = Object.assign({}, pivotView, {
-    Renderer: ProjectIndividualReportPivotRenderer,
-});
-
-registry
-    .category("views")
-    .add("project_individual_report_pivot", projectIndividualReportPivotView);
+registry.category("views").add("project_individual_report_pivot", projectReportPivotView);
