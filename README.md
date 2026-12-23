@@ -15,3 +15,4 @@ git clone git@github.com:Mint-System/Odoo-Apps-Project.git ./addons/project
 | Module | Summary |
 | --- | --- |
 | [helpdesk_project_task](helpdesk_project_task) |         Link helpdesk tickets to project tasks. |
+| [project_key_link_type](project_key_link_type) |         Create project key from type sequence. |
